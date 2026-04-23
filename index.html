@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance System - Face Recognition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .container {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #2d3436;
+            color: white;
+            padding: 30px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            padding: 20px 20px;
+            border-bottom: 2px solid #636e72;
+            margin-bottom: 20px;
+        }
+
+        .sidebar-item {
+            padding: 15px 20px;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .sidebar-item:hover {
+            background: #636e72;
+            border-left-color: #0984e3;
+        }
+
+        .sidebar-item.active {
+            background: #636e72;
+            border-left-color: #00b894;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #2d3436;
+        }
+
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2d3436;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dfe6e9;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #764ba2;
+        }
+
+        .btn-success {
+            background: #00b894;
+        }
+
+        .btn-success:hover {
+            background: #00a383;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .table th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .table td {
+            padding: 12px;
+            border-bottom: 1px solid #dfe6e9;
+        }
+
+        .table tr:hover {
+            background: #f5f6fa;
+        }
+
+        .status-present {
+            background: #d4edda;
+            color: #155724;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-absent {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: #636e72;
+            font-size: 14px;
+        }
+
+        .recognized-list {
+            background: white;
+            border-radius: 5px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .recognized-item {
+            padding: 10px;
+            border-bottom: 1px solid #dfe6e9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge {
+            background: #00b894;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .button-group button {
+            flex: 1;
+        }
+
+        video {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 5px;
+            background: #000;
+            margin: 20px 0;
+        }
+
+        canvas {
+            display: none;
+        }
+
+        .photo-preview {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border: 2px solid #dfe6e9;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        #loginPage {
+            justify-content: center;
+            align-items: center;
+        }
+
+        #loginPage .card {
+            width: 400px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .sidebar {
+                width: 180px;
+            }
+
+            .main-content {
+                margin-left: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="container" style="display: flex;">
+        <div class="card">
+            <h1 style="text-align: center; margin-bottom: 30px;">🔐 Admin Login</h1>
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="loginUsername" placeholder="admin" autofocus>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" placeholder="admin123">
+            </div>
+            <button class="btn btn-success" onclick="handleLogin()" style="width: 100%; margin-bottom: 15px;">🔑 Login</button>
+            <div id="loginMessage"></div>
+        </div>
+    </div>
+
+    <!-- Main App (hidden until login) -->
+    <div id="appContainer" style="display: none; width: 100%;">
+        <div class="sidebar">
+            <h2>📸 Attendance</h2>
+            <div class="sidebar-item active" onclick="showPage('dashboard')">🏠 Dashboard</div>
+            <div class="sidebar-item" onclick="showPage('register')">👤 Register</div>
+            <div class="sidebar-item" onclick="showPage('attendance')">✅ Attendance</div>
+            <div class="sidebar-item" onclick="showPage('records')">📋 Records</div>
+            <div class="sidebar-item" onclick="showPage('alerts')">📱 Alerts</div>
+            <div class="sidebar-item" onclick="showPage('manage')">👥 Manage Students</div>
+            <div class="sidebar-item" onclick="logout()">🚪 Logout</div>
+        </div>
+
+        <div class="main-content">
+            <!-- Dashboard Page -->
+            <div id="dashboard" class="page active">
+                <div class="header">
+                    <h1>Dashboard</h1>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+                
+                <!-- Period Management Section -->
+                <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; margin-bottom: 30px;">
+                    <h2 style="color: white;">Period Management</h2>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; align-items: center;">
+                        <div>
+                            <label style="display: block; margin-bottom: 8px;">Period Name:</label>
+                            <input type="text" id="periodName" placeholder="E.g., Period 1" style="width: 100%; padding: 10px; border: none; border-radius: 5px;">
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 8px;">Timeout (minutes):</label>
+                            <input type="number" id="periodTimeout" value="10" min="1" max="120" style="width: 100%; padding: 10px; border: none; border-radius: 5px;">
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <button class="btn" onclick="startPeriod()" style="background: white; color: #667eea; margin-right: 10px;">Start Period</button>
+                        <span id="periodStatus" style="display: inline-block; padding: 10px 15px; background: rgba(255,255,255,0.2); border-radius: 5px;">No active period</span>
+                    </div>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-number" id="totalStudents">0</div>
+                        <div class="stat-label">Total Students</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="presentToday">0</div>
+                        <div class="stat-label">Present Today</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="absentToday">0</div>
+                        <div class="stat-label">Absent Today</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="attendanceRate">0%</div>
+                        <div class="stat-label">Attendance Rate</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h2>Quick Links</h2>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 20px;">
+                        <button class="btn" onclick="showPage('register')" style="width: 100%;">Register Student</button>
+                        <button class="btn" onclick="showPage('attendance')" style="width: 100%;">Take Attendance</button>
+                        <button class="btn" onclick="showPage('records')" style="width: 100%;">View Records</button>
+                        <button class="btn" onclick="showPage('alerts')" style="width: 100%;">Send SMS</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Register Page -->
+            <div id="register" class="page">
+                <div class="header"><h1>Register Student</h1></div>
+                <div class="card">
+                    <h2 style="margin-bottom: 20px;">New Student Registration</h2>
+                    <div id="registerMessage" style="margin-bottom: 20px;"></div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Student ID *</label>
+                            <input type="text" id="studentId" placeholder="E.g., 101">
+                        </div>
+                        <div class="form-group">
+                            <label>Student Name *</label>
+                            <input type="text" id="studentName" placeholder="E.g., John Doe">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Roll Number *</label>
+                            <input type="text" id="studentRoll" placeholder="E.g., A-01">
+                        </div>
+                        <div class="form-group">
+                            <label>Branch *</label>
+                            <input type="text" id="studentBranch" placeholder="E.g., Computer Science">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Parent Mobile Number *</label>
+                        <input type="tel" id="parentPhone" placeholder="E.g., 9876543210">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Capture Student Photo *</label>
+                        <div style="margin-top: 10px;">
+                            <video id="cameraFeed" width="400" height="300" autoplay muted playsinline style="background: #000; width: 100%; max-width: 400px; border-radius: 5px; display: none;"></video>
+                            <div style="margin-top: 10px;">
+                                <button class="btn" type="button" onclick="startCamera()">📷 Start Camera</button>
+                                <button class="btn btn-success" type="button" onclick="capturePhoto()">📸 Capture Photo</button>
+                                <button class="btn btn-warning" type="button" onclick="stopCamera()" style="display: none;" id="stopCameraBtn">⏹️ Stop Camera</button>
+                            </div>
+                        </div>
+                        <img id="photoPreview" class="photo-preview" style="display: none;">
+                    </div>
+
+                    <button class="btn btn-success" onclick="registerStudent()" style="width: 100%;">✅ Register Student</button>
+                </div>
+            </div>
+
+            <!-- Attendance Page -->
+            <div id="attendance" class="page">
+                <div class="header"><h1>Take Attendance</h1></div>
+                <div class="card">
+                    <h2 style="margin-bottom: 20px;">Face Recognition Attendance</h2>
+                    <div id="attendanceMessage" style="margin-bottom: 20px;"></div>
+                    
+                    <!-- Camera Feed Display -->
+                    <div style="margin-bottom: 20px; text-align: center;">
+                        <video id="attendanceFeed" width="600" height="450" autoplay muted playsinline style="background: #000; max-width: 100%; border-radius: 5px; display: none; border: 2px solid #3498db;"></video>
+                        <canvas id="processedFrameCanvas" width="600" height="450" style="background: #000; max-width: 100%; border-radius: 5px; display: none; border: 2px solid #2ecc71;"></canvas>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn btn-success" onclick="startAttendance()">🎥 Start Camera</button>
+                        <button class="btn btn-danger" onclick="stopAttendance()">⏹️ Stop Camera</button>
+                    </div>
+                    <div class="recognized-list">
+                        <h3 style="margin-bottom: 10px;">Recognized Students (Auto-Marked Present + SMS Sent):</h3>
+                        <div id="recognizedList"><p style="color: #636e72;">No students recognized yet</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Records Page -->
+            <div id="records" class="page">
+                <div class="header"><h1>Attendance Records</h1></div>
+                <div class="card">
+                    <h2 style="margin-bottom: 20px;">View Attendance</h2>
+                    <div id="recordsMessage" style="margin-bottom: 20px;"></div>
+                    <div class="form-group">
+                        <label>Select Date</label>
+                        <input type="date" id="recordDate">
+                    </div>
+                    <button class="btn" onclick="loadRecords()">Load Records</button>
+                    <table class="table" id="recordsTable" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Name</th>
+                                <th>Roll Number</th>
+                                <th>Branch</th>
+                                <th>Status</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Alerts Page -->
+            <div id="alerts" class="page">
+                <div class="header"><h1>SMS Alerts & Status</h1></div>
+                <div class="card">
+                    <h2 style="margin-bottom: 20px;">Automatic SMS Status for Today</h2>
+                    <div id="alertsMessage" style="margin-bottom: 20px;"></div>
+                    
+                    <!-- SMS Statistics -->
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 30px;">
+                        <div style="background: #e8f5e9; padding: 20px; border-radius: 10px; border-left: 4px solid #4caf50;">
+                            <div style="font-size: 28px; font-weight: bold; color: #4caf50;" id="smsSentCount">0</div>
+                            <div style="color: #666; margin-top: 5px;">✅ SMS Sent to Present</div>
+                        </div>
+                        <div style="background: #fff3e0; padding: 20px; border-radius: 10px; border-left: 4px solid #ff9800;">
+                            <div style="font-size: 28px; font-weight: bold; color: #ff9800;" id="smsPendingCount">0</div>
+                            <div style="color: #666; margin-top: 5px;">⏳ SMS Pending to Send</div>
+                        </div>
+                    </div>
+
+                    <!-- Auto SMS Information -->
+                    <div style="background: #f5f5f5; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+                        <h3 style="margin-bottom: 15px;">📱 Auto SMS Information</h3>
+                        <div style="line-height: 1.8; color: #555;">
+                            <p><strong>✓ Present Students:</strong> SMS is automatically sent to parents when the student is marked present through face recognition or manual attendance.</p>
+                            <p style="margin-top: 10px;"><strong>✓ Absent Students:</strong> After the period timeout (configurable on Dashboard), SMS is automatically sent to parents of absent students.</p>
+                            <p style="margin-top: 10px;"><strong>✓ One-time SMS:</strong> Each student receives SMS only once per day - no duplicate messages.</p>
+                        </div>
+                    </div>
+
+                    <!-- Attendance Status View -->
+                    <div style="margin-top: 30px;">
+                        <label style="display: block; margin-bottom: 15px; font-weight: bold;">Today's Attendance Details:</label>
+                        <div class="form-group">
+                            <label>Select Date</label>
+                            <input type="date" id="alertDate">
+                        </div>
+                        <button class="btn" onclick="loadSMSStatus()" style="background: #2196F3;">Load SMS Status</button>
+                    </div>
+
+                    <!-- SMS Status Table -->
+                    <table class="table" id="smsStatusTable" style="display: none; margin-top: 20px;">
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Name</th>
+                                <th>Attendance Status</th>
+                                <th>Parent Phone</th>
+                                <th>SMS Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="smsStatusBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Manage Students Page -->
+            <div id="manage" class="page">
+                <div class="header"><h1>Manage Students</h1></div>
+                <div class="card">
+                    <h2 style="margin-bottom: 20px;">Student Management</h2>
+                    <div id="manageMessage" style="margin-bottom: 20px;"></div>
+                    <button class="btn" onclick="showAddStudentForm()">Add New Student</button>
+                    <div id="addStudentForm" style="display: none; margin-top: 20px;">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Student ID *</label>
+                                <input type="text" id="newStudentId" placeholder="E.g., 101">
+                            </div>
+                            <div class="form-group">
+                                <label>Student Name *</label>
+                                <input type="text" id="newStudentName" placeholder="E.g., John Doe">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Roll Number *</label>
+                                <input type="text" id="newStudentRoll" placeholder="E.g., A-01">
+                            </div>
+                            <div class="form-group">
+                                <label>Branch *</label>
+                                <input type="text" id="newStudentBranch" placeholder="E.g., Computer Science">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Parent Mobile Number *</label>
+                            <input type="tel" id="newParentPhone" placeholder="E.g., 9876543210">
+                        </div>
+                        <div class="form-group">
+                            <label>Capture Student Photo *</label>
+                            <div style="margin-top: 10px;">
+                                <video id="newCameraFeed" width="400" height="300" autoplay muted playsinline style="background: #000; width: 100%; max-width: 400px; border-radius: 5px; display: none;"></video>
+                                <div style="margin-top: 10px;">
+                                    <button class="btn" type="button" onclick="startNewCamera()">📷 Start Camera</button>
+                                    <button class="btn btn-success" type="button" onclick="captureNewPhoto()">📸 Capture Photo</button>
+                                    <button class="btn btn-warning" type="button" onclick="stopNewCamera()" style="display: none;" id="stopNewCameraBtn">⏹️ Stop Camera</button>
+                                </div>
+                            </div>
+                            <img id="newPhotoPreview" class="photo-preview" style="display: none;">
+                        </div>
+                        <button class="btn btn-success" onclick="addStudent()" style="width: 100%; margin-top: 10px;">✅ Add Student</button>
+                        <button class="btn btn-danger" onclick="hideAddStudentForm()" style="width: 100%; margin-top: 10px;">Cancel</button>
+                    </div>
+                    <div id="editStudentForm" style="display: none; margin-top: 20px;">
+                        <h3>Edit Student</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Student ID</label>
+                                <input type="text" id="editStudentId" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>Student Name *</label>
+                                <input type="text" id="editStudentName" placeholder="E.g., John Doe">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Roll Number *</label>
+                                <input type="text" id="editStudentRoll" placeholder="E.g., A-01">
+                            </div>
+                            <div class="form-group">
+                                <label>Branch *</label>
+                                <input type="text" id="editStudentBranch" placeholder="E.g., Computer Science">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Parent Mobile Number *</label>
+                            <input type="tel" id="editParentPhone" placeholder="E.g., 9876543210">
+                        </div>
+                        <button class="btn btn-success" onclick="updateStudent()" style="width: 100%; margin-top: 10px;">✅ Update Student</button>
+                        <button class="btn btn-danger" onclick="hideEditStudentForm()" style="width: 100%; margin-top: 10px;">Cancel</button>
+                    </div>
+                    <table class="table" id="studentsTable" style="margin-top: 20px;">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Roll</th>
+                                <th>Branch</th>
+                                <th>Phone</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = "http://127.0.0.1:5000";
+        let token = localStorage.getItem("token");
+        let photoCanvas = null;
+        let currentPhotoData = null;
+        let currentVideoStream = null;
+        let attendanceInterval = null;
+        let attendanceVideoStream = null;
+        let recordRefreshInterval = null;
+
+        // Check authentication on page load
+        function checkAuth() {
+            if (!token) {
+                document.getElementById("loginPage").style.display = "flex";
+                document.getElementById("appContainer").style.display = "none";
+                document.getElementById("loginUsername").focus();
+            } else {
+                document.getElementById("loginPage").style.display = "none";
+                document.getElementById("appContainer").style.display = "flex";
+                loadDashboard();
+            }
+        }
+
+        // Initialize on page load
+        window.addEventListener("load", () => {
+            checkAuth();
+            const recordDate = document.getElementById("recordDate");
+            const alertDate = document.getElementById("alertDate");
+            if (recordDate) recordDate.valueAsDate = new Date();
+            if (alertDate) alertDate.valueAsDate = new Date();
+            photoCanvas = document.createElement("canvas");
+        });
+
+        function handleLogin() {
+            const username = document.getElementById("loginUsername").value;
+            const password = document.getElementById("loginPassword").value;
+            const messageDiv = document.getElementById("loginMessage");
+
+            if (!username || !password) {
+                messageDiv.innerHTML = '<div class="alert alert-error">Please enter username and password</div>';
+                return;
+            }
+
+            fetch(`${API_BASE}/api/login`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, password })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    token = data.token;
+                    localStorage.setItem("token", token);
+                    messageDiv.innerHTML = '<div class="alert alert-success">Login successful!</div>';
+                    setTimeout(() => {
+                        checkAuth();
+                        showPage("dashboard");
+                    }, 1000);
+                } else {
+                    messageDiv.innerHTML = '<div class="alert alert-error">' + (data.error || "Login failed") + '</div>';
+                }
+            })
+            .catch(e => messageDiv.innerHTML = '<div class="alert alert-error">Error: ' + e.message + '</div>');
+        }
+
+        function logout() {
+            localStorage.removeItem("token");
+            token = null;
+            stopAttendance();
+            checkAuth();
+        }
+
+        function showPage(pageName) {
+            document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+            document.querySelectorAll(".sidebar-item").forEach(i => i.classList.remove("active"));
+            
+            const page = document.getElementById(pageName);
+            if (page) page.classList.add("active");
+            
+            const sidebarItem = document.querySelector(`[onclick="showPage('${pageName}')"]`);
+            if (sidebarItem) sidebarItem.classList.add("active");
+            
+            // Load specific page data
+            if (pageName === 'dashboard') {
+                setTimeout(() => {
+                    loadDashboard();
+                    checkPeriodStatus();
+                }, 100);
+            } else if (pageName === 'records') {
+                // Set today's date and load records
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById("recordDate").value = today;
+                setTimeout(() => {
+                    loadRecords();
+                }, 100);
+            } else if (pageName === 'alerts') {
+                // Set today's date and load SMS status
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById("alertDate").value = today;
+                setTimeout(() => {
+                    loadSMSStatus();
+                }, 100);
+            }
+        }
+
+        function startCamera() {
+            const video = document.getElementById("cameraFeed");
+            const canvas = document.getElementById("photoPreview");
+            const stopBtn = document.getElementById("stopCameraBtn");
+
+            navigator.mediaDevices.getUserMedia({ 
+                video: { 
+                    width: { ideal: 400 },
+                    height: { ideal: 300 }
+                } 
+            })
+            .then(stream => {
+                currentVideoStream = stream;
+                video.srcObject = stream;
+                video.style.display = "block";
+                canvas.style.display = "none";
+                stopBtn.style.display = "inline-block";
+                
+                // Ensure video starts playing
+                video.onloadedmetadata = () => {
+                    video.play().catch(err => console.error("Error playing video:", err));
+                };
+                
+                document.getElementById("registerMessage").innerHTML = "";
+            })
+            .catch(err => {
+                document.getElementById("registerMessage").innerHTML = '<div class="alert alert-error">❌ Camera access denied: ' + err.message + '</div>';
+            });
+        }
+
+        function stopCamera() {
+            const video = document.getElementById("cameraFeed");
+            const stopBtn = document.getElementById("stopCameraBtn");
+            
+            if (currentVideoStream) {
+                currentVideoStream.getTracks().forEach(track => track.stop());
+                currentVideoStream = null;
+            }
+            
+            video.srcObject = null;
+            video.style.display = "none";
+            stopBtn.style.display = "none";
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById("cameraFeed");
+            const stopBtn = document.getElementById("stopCameraBtn");
+            
+            if (!video.srcObject) {
+                document.getElementById("registerMessage").innerHTML = '<div class="alert alert-error">❌ Please start camera first</div>';
+                return;
+            }
+
+            try {
+                photoCanvas.width = video.videoWidth;
+                photoCanvas.height = video.videoHeight;
+                const ctx = photoCanvas.getContext("2d");
+                
+                if (photoCanvas.width === 0 || photoCanvas.height === 0) {
+                    document.getElementById("registerMessage").innerHTML = '<div class="alert alert-error">❌ Camera is still loading. Please wait a moment and try again.</div>';
+                    return;
+                }
+                
+                ctx.drawImage(video, 0, 0);
+                currentPhotoData = photoCanvas.toDataURL("image/jpeg");
+                
+                document.getElementById("photoPreview").src = currentPhotoData;
+                document.getElementById("photoPreview").style.display = "block";
+                video.style.display = "none";
+                
+                // Stop camera after capture
+                stopCamera();
+                
+                document.getElementById("registerMessage").innerHTML = '<div class="alert alert-success">✅ Photo captured successfully! Click Register to proceed.</div>';
+            } catch (err) {
+                document.getElementById("registerMessage").innerHTML = '<div class="alert alert-error">❌ Error capturing photo: ' + err.message + '</div>';
+            }
+        }
+
+        function loadDashboard() {
+            if (!token) return;
+
+            fetch(`${API_BASE}/api/students`, { headers: { "Authorization": `Bearer ${token}` } })
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById("totalStudents").textContent = (data.students || []).length;
+            })
+            .catch(e => console.error(e));
+
+            const today = new Date().toISOString().split('T')[0];
+            fetch(`${API_BASE}/api/attendance/by-date?date=${today}`, { headers: { "Authorization": `Bearer ${token}` } })
+            .then(r => r.json())
+            .then(data => {
+                if (data.records) {
+                    const present = data.records.filter(r => r.status === "Present").length;
+                    const absent = data.records.filter(r => r.status === "Absent").length;
+                    const total = data.records.length;
+                    const rate = total > 0 ? Math.round((present / total) * 100) : 0;
+                    document.getElementById("presentToday").textContent = present;
+                    document.getElementById("absentToday").textContent = absent;
+                    document.getElementById("attendanceRate").textContent = rate + "%";
+                }
+            })
+            .catch(e => console.error(e));
+        }
+
+        // Period Management Functions
+        function startPeriod() {
+            const periodName = document.getElementById("periodName").value || "Period 1";
+            const timeoutMinutes = parseInt(document.getElementById("periodTimeout").value) || 10;
+            
+            if (!token) {
+                alert("Please login first");
+                return;
+            }
+
+            fetch(`${API_BASE}/api/period/start`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    period_name: periodName,
+                    timeout_minutes: timeoutMinutes
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`✓ Period "${periodName}" started!\n${data.total_students} students marked as absent.\nSMS will be sent after ${timeoutMinutes} minute(s) to absent students.`);
+                    document.getElementById("periodStatus").textContent = `Active: ${periodName} (Auto SMS in ${timeoutMinutes}m)`;
+                    // Reload dashboard
+                    setTimeout(() => loadDashboard(), 1000);
+                } else {
+                    alert("✗ Failed to start period: " + data.error);
+                }
+            })
+            .catch(e => {
+                alert("✗ Error: " + e.message);
+                console.error(e);
+            });
+        }
+
+        function checkPeriodStatus() {
+            if (!token) return;
+
+            const today = new Date().toISOString().split('T')[0];
+            fetch(`${API_BASE}/api/period/status?date=${today}`, { 
+                headers: { "Authorization": `Bearer ${token}` } 
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.active) {
+                        document.getElementById("periodStatus").textContent = `Active Period (ID: ${data.period_id})`;
+                    }
+                }
+            })
+            .catch(e => console.log("Period status check skipped"));
+        }
+
+        function registerStudent() {
+            const studentId = document.getElementById("studentId").value;
+            const studentName = document.getElementById("studentName").value;
+            const studentRoll = document.getElementById("studentRoll").value;
+            const studentBranch = document.getElementById("studentBranch").value;
+            const parentPhone = document.getElementById("parentPhone").value;
+            const messageDiv = document.getElementById("registerMessage");
+
+            if (!studentId || !studentName || !studentRoll || !studentBranch || !parentPhone || !currentPhotoData) {
+                messageDiv.innerHTML = '<div class="alert alert-error">Please fill all fields and capture a photo</div>';
+                return;
+            }
+
+            if (parentPhone.length !== 10 || !/^\d+$/.test(parentPhone)) {
+                messageDiv.innerHTML = '<div class="alert alert-error">Please enter a valid 10-digit phone number</div>';
+                return;
+            }
+
+            messageDiv.innerHTML = '<div class="alert alert-info">Processing... capturing face embedding</div>';
+
+            // First, capture face embedding
+            fetch(`${API_BASE}/api/capture-face-frame`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({ image: currentPhotoData })
+            })
+            .then(r => r.json())
+            .then(embedData => {
+                if (embedData.success) {
+                    messageDiv.innerHTML = '<div class="alert alert-info">Face embedding generated... registering student</div>';
+                    // Register student with all details
+                    return fetch(`${API_BASE}/api/students/register`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": `Bearer ${token}`
+                        },
+                        body: JSON.stringify({
+                            student_id: studentId,
+                            name: studentName,
+                            roll_number: studentRoll,
+                            branch: studentBranch,
+                            parent_phone: parentPhone,
+                            embedding: embedData.embedding,
+                            photo_data: currentPhotoData
+                        })
+                    });
+                } else {
+                    throw new Error(embedData.error || "Face capture failed");
+                }
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success || data.message) {
+                    messageDiv.innerHTML = '<div class="alert alert-success">✅ Student registered successfully! Photo and face data saved. SMS will be sent when student is marked present.</div>';
+                    setTimeout(() => {
+                        document.getElementById("studentId").value = "";
+                        document.getElementById("studentName").value = "";
+                        document.getElementById("studentRoll").value = "";
+                        document.getElementById("studentBranch").value = "";
+                        document.getElementById("parentPhone").value = "";
+                        document.getElementById("photoPreview").style.display = "none";
+                        document.getElementById("cameraFeed").style.display = "block";
+                        currentPhotoData = null;
+                        messageDiv.innerHTML = "";
+                        loadDashboard();
+                        // Refresh Records and Alerts pages if they're viewing today's data
+                        const recordDate = document.getElementById("recordDate");
+                        const alertDate = document.getElementById("alertDate");
+                        const today = new Date().toISOString().split('T')[0];
+                        if (recordDate && recordDate.value === today) {
+                            loadRecords();
+                        }
+                        if (alertDate && alertDate.value === today) {
+                            loadAbsentees();
+                        }
+                    }, 3000);
+                } else {
+                    messageDiv.innerHTML = '<div class="alert alert-error">' + (data.error || "Registration failed") + '</div>';
+                }
+            })
+            .catch(e => {
+                messageDiv.innerHTML = '<div class="alert alert-error">Error: ' + e.message + '</div>';
+            });
+        }
+
+        function startAttendance() {
+            if (attendanceInterval) return;
+
+            const attendanceMessage = document.getElementById("attendanceMessage");
+            const recognizedList = document.getElementById("recognizedList");
+            const attendanceFeed = document.getElementById("attendanceFeed");
+            
+            attendanceMessage.innerHTML = '<div class="alert alert-info">🎥 Starting face recognition... Point camera at students. System will auto-mark recognized faces with SMS.</div>';
+            recognizedList.innerHTML = '<p style="color: #636e72;">⏳ Waiting for face detection...</p>';
+            attendanceFeed.style.display = "block";
+
+            // Start auto-refresh of records every 3 seconds to show real-time status updates
+            const todayDate = new Date().toISOString().split('T')[0];
+            recordRefreshInterval = setInterval(() => {
+                // Refresh both records and dashboard stats in real-time
+                fetch(`${API_BASE}/api/attendance/by-date?date=${todayDate}`, { headers: { "Authorization": `Bearer ${token}` } })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.records && data.records.length > 0) {
+                        console.log("Auto-refreshing attendance records...");
+                        // Silently refresh for real-time updates
+                    }
+                })
+                .catch(e => console.log("Record refresh skipped"));
+                
+                // Also refresh dashboard stats in real-time
+                fetch(`${API_BASE}/api/attendance/summary?date=${todayDate}`, { headers: { "Authorization": `Bearer ${token}` } })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.summary) {
+                        document.getElementById("presentToday").textContent = data.summary.present;
+                        document.getElementById("absentToday").textContent = data.summary.absent;
+                        const rate = data.summary.percentage || 0;
+                        document.getElementById("attendanceRate").textContent = Math.round(rate) + "%";
+                        console.log("Dashboard stats updated in real-time");
+                    }
+                })
+                .catch(e => console.log("Dashboard refresh skipped"));
+            }, 3000);
+
+            // Start camera for attendance
+            navigator.mediaDevices.getUserMedia({ 
+                video: { 
+                    width: { ideal: 640 },
+                    height: { ideal: 480 }
+                },
+                audio: false
+            })
+            .then(stream => {
+                attendanceVideoStream = stream;
+                attendanceFeed.srcObject = stream;
+                
+                // Wait for video to be ready
+                attendanceFeed.onloadedmetadata = () => {
+                    console.log("✓ Camera feed loaded and ready");
+                    attendanceFeed.play();
+                    
+                    // Capture and recognize faces every 2 seconds
+                    const recognizedStudents = new Set();
+                    let frameCount = 0;
+                    
+                    attendanceInterval = setInterval(() => {
+                        frameCount++;
+                        
+                        // Create canvas for frame capture
+                        const canvas = document.createElement("canvas");
+                        canvas.width = attendanceFeed.videoWidth;
+                        canvas.height = attendanceFeed.videoHeight;
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(attendanceFeed, 0, 0);
+                        
+                        // Convert to base64
+                        const frameData = canvas.toDataURL("image/jpeg");
+                        
+                        console.log(`Sending frame #${frameCount} for recognition (${canvas.width}x${canvas.height})`);
+                        
+                        // Send to recognition endpoint
+                        fetch(`${API_BASE}/api/recognize-faces`, {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "Authorization": `Bearer ${token}`
+                            },
+                            body: JSON.stringify({ image: frameData })
+                        })
+                        .then(r => {
+                            console.log(`Response status: ${r.status}`);
+                            return r.json();
+                        })
+                        .then(data => {
+                            console.log("Recognition response:", data);
+                            
+                            // Display processed frame if available
+                            if (data.processed_image) {
+                                const processedCanvas = document.getElementById("processedFrameCanvas");
+                                const img = new Image();
+                                img.onload = function() {
+                                    processedCanvas.style.display = "block";
+                                    const pctx = processedCanvas.getContext("2d");
+                                    pctx.drawImage(img, 0, 0, processedCanvas.width, processedCanvas.height);
+                                };
+                                img.src = data.processed_image;
+                            }
+                            
+                            if (data.recognized && data.recognized.length > 0) {
+                                console.log("Recognized students:", data.recognized);
+                                
+                                // Display newly recognized students
+                                data.recognized.forEach(studentName => {
+                                    if (!recognizedStudents.has(studentName)) {
+                                        recognizedStudents.add(studentName);
+                                        console.log("New student recognized:", studentName);
+                                        
+                                        let html = document.getElementById("recognizedList").innerHTML;
+                                        if (html.includes("Waiting for face detection") || html.includes("No students recognized")) {
+                                            html = "";
+                                        }
+                                        
+                                        // Extract student ID and name from format "studentId_studentName"
+                                        const parts = studentName.split('_');
+                                        const studentId = parts[0];
+                                        const studentDisplayName = parts.slice(1).join(' ') || studentName;
+                                        
+                                        html += `<div class="recognized-item" style="margin: 10px 0; padding: 10px; background: #ecf0f1; border-left: 4px solid #27ae60; border-radius: 3px;">
+                                            <span style="font-weight: bold; color: #27ae60;">✓ ${studentDisplayName}</span>
+                                            <span style="margin-left: 10px; font-size: 0.9em; color: #7f8c8d;">(ID: ${studentId})</span>
+                                            <br/>
+                                            <span style="font-size: 0.85em; color: #27ae60;">✓ Marked Present + SMS Sent to Parents</span>
+                                        </div>`;
+                                        
+                                        document.getElementById("recognizedList").innerHTML = html;
+                                    }
+                                });
+                            } else {
+                                console.log("No faces recognized in frame #" + frameCount);
+                            }
+                        })
+                        .catch(err => {
+                            console.error("Error in face recognition:", err);
+                        });
+                    }, 2000);
+                };
+            })
+            .catch(err => {
+                console.error("Camera error:", err);
+                attendanceMessage.innerHTML = '<div class="alert alert-error">❌ Camera access denied: ' + err.message + '</div>';
+                attendanceFeed.style.display = "none";
+            });
+        }
+
+        function stopAttendance() {
+            if (attendanceInterval) {
+                clearInterval(attendanceInterval);
+                attendanceInterval = null;
+            }
+            
+            if (recordRefreshInterval) {
+                clearInterval(recordRefreshInterval);
+                recordRefreshInterval = null;
+            }
+            
+            if (attendanceVideoStream) {
+                attendanceVideoStream.getTracks().forEach(track => track.stop());
+                attendanceVideoStream = null;
+            }
+            
+            // Hide video elements
+            document.getElementById("attendanceFeed").style.display = "none";
+            document.getElementById("processedFrameCanvas").style.display = "none";
+            
+            document.getElementById("attendanceMessage").innerHTML = '<div class="alert alert-success">✅ Attendance capture stopped! All recognized students have been marked present with SMS notifications sent to parents.</div>';
+            console.log("✓ Attendance capture stopped");
+        }
+
+        function loadRecords() {
+            const date = document.getElementById("recordDate").value;
+            console.log("LoadRecords called with date:", date);
+            
+            if (!date) {
+                console.error("No date selected");
+                document.getElementById("recordsMessage").innerHTML = '<div class="alert alert-error">Please select a date</div>';
+                return;
+            }
+
+            document.getElementById("recordsMessage").innerHTML = '<div class="alert alert-info">Loading records...</div>';
+            
+            fetch(`${API_BASE}/api/attendance/by-date?date=${date}`, { 
+                headers: { "Authorization": `Bearer ${token}` } 
+            })
+            .then(r => {
+                console.log("Response status:", r.status);
+                return r.json();
+            })
+            .then(data => {
+                console.log("Records data received:", data);
+                document.getElementById("recordsMessage").innerHTML = '';
+                
+                if (data.records && data.records.length > 0) {
+                    console.log("Found " + data.records.length + " records");
+                    let html = "";
+                    data.records.forEach(r => {
+                        html += `<tr>
+                            <td>${r.student_id}</td>
+                            <td>${r.name || 'Unknown'}</td>
+                            <td>${r.roll_number || 'N/A'}</td>
+                            <td>${r.branch || 'N/A'}</td>
+                            <td><span class="status-${r.status.toLowerCase()}">${r.status}</span></td>
+                            <td>${r.timestamp || 'N/A'}</td>
+                        </tr>`;
+                    });
+                    document.getElementById("recordsBody").innerHTML = html;
+                    document.getElementById("recordsTable").style.display = "table";
+                    console.log("Records displayed successfully");
+                } else {
+                    console.warn("No records found for date:", date);
+                    document.getElementById("recordsTable").style.display = "none";
+                    document.getElementById("recordsMessage").innerHTML = '<div class="alert alert-warning">⚠️ No records found for ' + date + '. Registers students today to see data.</div>';
+                }
+            })
+            .catch(e => {
+                console.error("Error loading records:", e);
+                document.getElementById("recordsMessage").innerHTML = '<div class="alert alert-error">❌ Error loading records: ' + e.message + '</div>';
+                document.getElementById("recordsTable").style.display = "none";
+            });
+        }
+
+        function loadAbsentees() {
+            const date = document.getElementById("alertDate").value;
+            console.log("LoadAbsentees called with date:", date);
+            
+            if (!date) {
+                console.error("No date selected");
+                return;
+            }
+
+            fetch(`${API_BASE}/api/absentees?date=${date}`, { 
+                headers: { "Authorization": `Bearer ${token}` } 
+            })
+            .then(r => r.json())
+            .then(data => {
+                console.log("Absentees data received:", data);
+                
+                if (data.absentees && data.absentees.length > 0) {
+                    console.log("Found " + data.absentees.length + " absentees");
+                    let html = "";
+                    data.absentees.forEach(a => {
+                        html += `<tr>
+                            <td><input type="checkbox" class="absent-checkbox" value="${a.student_id}"></td>
+                            <td>${a.student_id}</td>
+                            <td>${a.name || 'Unknown'}</td>
+                            <td>${a.parent_phone || a.phone || 'N/A'}</td>
+                        </tr>`;
+                    });
+                    document.getElementById("absenteesBody").innerHTML = html;
+                    document.getElementById("absenteesTable").style.display = "table";
+                    document.getElementById("presenteesTable").style.display = "none";
+                } else {
+                    console.warn("No absentees found for date:", date);
+                    document.getElementById("absenteesTable").style.display = "none";
+                    document.getElementById("presenteesTable").style.display = "none";
+                    document.getElementById("alertsMessage").innerHTML = '<div class="alert alert-success">🎉 No absent students for this date!</div>';
+                }
+            })
+            .catch(e => {
+                console.error("Error loading absentees:", e);
+            });
+        }
+
+        function loadSMSStatus() {
+            const date = document.getElementById("alertDate").value || new Date().toISOString().split('T')[0];
+            console.log("LoadSMSStatus called with date:", date);
+            
+            if (!date) {
+                console.error("No date available");
+                document.getElementById("alertsMessage").innerHTML = '<div class="alert alert-error">Please select a date</div>';
+                return;
+            }
+
+            if (!token) {
+                console.error("Not authenticated");
+                document.getElementById("alertsMessage").innerHTML = '<div class="alert alert-error">Please login first</div>';
+                return;
+            }
+
+            document.getElementById("alertsMessage").innerHTML = '<div class="alert alert-info">Loading SMS status...</div>';
+
+            fetch(`${API_BASE}/api/attendance/by-date?date=${date}`, { 
+                headers: { "Authorization": `Bearer ${token}` } 
+            })
+            .then(r => {
+                console.log("Response status:", r.status);
+                return r.json();
+            })
+            .then(data => {
+                console.log("SMS status data received:", data);
+                document.getElementById("alertsMessage").innerHTML = '';
+                
+                if (data.records && data.records.length > 0) {
+                    console.log("Found " + data.records.length + " records for SMS status");
+                    let smsSentCount = 0;
+                    let smsPendingCount = 0;
+                    let html = "";
+                    
+                    data.records.forEach(r => {
+                        let smsStatus = "❌ Not Sent";
+                        let smsStatusColor = "#f44336";
+                        
+                        if (r.status === "Present") {
+                            if (r.sms_sent_present) {
+                                smsStatus = "✅ Sent";
+                                smsStatusColor = "#4caf50";
+                                smsSentCount++;
+                            } else {
+                                smsStatus = "⏳ Pending";
+                                smsStatusColor = "#ff9800";
+                                smsPendingCount++;
+                            }
+                        } else if (r.status === "Absent") {
+                            if (r.sms_sent_absent) {
+                                smsStatus = "✅ Sent";
+                                smsStatusColor = "#4caf50";
+                                smsSentCount++;
+                            } else {
+                                smsStatus = "⏳ Pending";
+                                smsStatusColor = "#ff9800";
+                                smsPendingCount++;
+                            }
+                        }
+                        
+                        html += `<tr>
+                            <td>${r.student_id}</td>
+                            <td>${r.name || 'Unknown'}</td>
+                            <td><span class="status-${r.status.toLowerCase()}">${r.status}</span></td>
+                            <td>${r.parent_phone || 'N/A'}</td>
+                            <td><span style="color: ${smsStatusColor}; font-weight: bold;">${smsStatus}</span></td>
+                        </tr>`;
+                    });
+                    
+                    document.getElementById("smsSentCount").textContent = smsSentCount;
+                    document.getElementById("smsPendingCount").textContent = smsPendingCount;
+                    document.getElementById("smsStatusBody").innerHTML = html;
+                    document.getElementById("smsStatusTable").style.display = "table";
+                    console.log("SMS status displayed successfully");
+                } else {
+                    console.warn("No records found for SMS status on date:", date);
+                    document.getElementById("smsStatusTable").style.display = "none";
+                    document.getElementById("smsSentCount").textContent = "0";
+                    document.getElementById("smsPendingCount").textContent = "0";
+                    document.getElementById("alertsMessage").innerHTML = '<div class="alert alert-warning">⚠️ No attendance records for ' + date + '</div>';
+                }
+            })
+            .catch(e => {
+                console.error("Error loading SMS status:", e);
+                document.getElementById("smsStatusTable").style.display = "none";
+                document.getElementById("alertsMessage").innerHTML = '<div class="alert alert-error">❌ Error loading SMS status: ' + e.message + '</div>';
+            });
+        }
+
+        function loadPresentees() {
+            const date = document.getElementById("alertDate").value;
+            if (!date) return;
+
+            fetch(`${API_BASE}/api/presentees?date=${date}`, { headers: { "Authorization": `Bearer ${token}` } })
+            .then(r => r.json())
+            .then(data => {
+                if (data.presentees && data.presentees.length > 0) {
+                    let html = "";
+                    data.presentees.forEach(p => {
+                        html += `<tr>
+                            <td><input type="checkbox" class="present-checkbox" value="${p.student_id}"></td>
+                            <td>${p.student_id}</td>
+                            <td>${p.name || 'Unknown'}</td>
+                            <td>${p.parent_phone || 'N/A'}</td>
+                        </tr>`;
+                    });
+                    document.getElementById("presenteesBody").innerHTML = html;
+                    document.getElementById("presenteesTable").style.display = "table";
+                    document.getElementById("absenteesTable").style.display = "none";
+                } else {
+                    document.getElementById("presenteesTable").style.display = "none";
+                    document.getElementById("alertsMessage").innerHTML = '<div class="alert alert-info">No present students for this date</div>';
+                }
+            })
+            .catch(e => console.error(e));
+        }
+
+        function loadStudents() {
+            fetch(`${API_BASE}/api/students`, { headers: { "Authorization": `Bearer ${token}` } })
+            .then(r => r.json())
+            .then(data => {
+                if (data.students && data.students.length > 0) {
+                    let html = "";
+                    data.students.forEach(s => {
+                        html += `<tr>
+                            <td>${s.student_id}</td>
+                            <td>${s.name}</td>
+                            <td>${s.roll_number}</td>
+                            <td>${s.branch}</td>
+                            <td>${s.parent_phone}</td>
+                            <td>
+                                <button class="btn btn-success" onclick="editStudent('${s.student_id}')">Edit</button>
+                                <button class="btn btn-danger" onclick="deleteStudent('${s.student_id}')">Delete</button>
+                            </td>
+                        </tr>`;
+                    });
+                    document.getElementById("studentsBody").innerHTML = html;
+                } else {
+                    document.getElementById("studentsBody").innerHTML = "<tr><td colspan='6'>No students found</td></tr>";
+                }
+            })
+            .catch(e => console.error(e));
+        }
+
+        function showAddStudentForm() {
+            document.getElementById("addStudentForm").style.display = "block";
+        }
+
+        function hideAddStudentForm() {
+            document.getElementById("addStudentForm").style.display = "none";
+            document.getElementById("editStudentForm").style.display = "none";
+            // Clear add form
+            document.getElementById("newStudentId").value = "";
+            document.getElementById("newStudentName").value = "";
+            document.getElementById("newStudentRoll").value = "";
+            document.getElementById("newStudentBranch").value = "";
+            document.getElementById("newParentPhone").value = "";
+            document.getElementById("newPhotoPreview").style.display = "none";
+            // Clear edit form
+            document.getElementById("editStudentId").value = "";
+            document.getElementById("editStudentName").value = "";
+            document.getElementById("editStudentRoll").value = "";
+            document.getElementById("editStudentBranch").value = "";
+            document.getElementById("editParentPhone").value = "";
+        }
+
+        let newPhotoData = null;
+        let newVideoStream = null;
+
+        function startNewCamera() {
+            const video = document.getElementById("newCameraFeed");
+            const stopBtn = document.getElementById("stopNewCameraBtn");
+
+            navigator.mediaDevices.getUserMedia({ 
+                video: { 
+                    width: { ideal: 400 },
+                    height: { ideal: 300 }
+                } 
+            })
+            .then(stream => {
+                newVideoStream = stream;
+                video.srcObject = stream;
+                video.style.display = "block";
+                stopBtn.style.display = "inline-block";
+                
+                video.onloadedmetadata = () => {
+                    video.play().catch(err => console.error("Error playing video:", err));
+                };
+                
+                document.getElementById("manageMessage").innerHTML = "";
+            })
+            .catch(err => {
+                document.getElementById("manageMessage").innerHTML = '<div class="alert alert-error">❌ Camera access denied: ' + err.message + '</div>';
+            });
+        }
+
+        function stopNewCamera() {
+            const video = document.getElementById("newCameraFeed");
+            const stopBtn = document.getElementById("stopNewCameraBtn");
+            
+            if (newVideoStream) {
+                newVideoStream.getTracks().forEach(track => track.stop());
+                newVideoStream = null;
+            }
+            
+            video.srcObject = null;
+            video.style.display = "none";
+            stopBtn.style.display = "none";
+        }
+
+        function captureNewPhoto() {
+            const video = document.getElementById("newCameraFeed");
+            
+            if (!video.srcObject) {
+                document.getElementById("manageMessage").innerHTML = '<div class="alert alert-error">❌ Please start camera first</div>';
+                return;
+            }
+
+            try {
+                const canvas = document.createElement("canvas");
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                const ctx = canvas.getContext("2d");
+                
+                if (canvas.width === 0 || canvas.height === 0) {
+                    document.getElementById("manageMessage").innerHTML = '<div class="alert alert-error">❌ Camera is still loading. Please wait a moment and try again.</div>';
+                    return;
+                }
+                
+                ctx.drawImage(video, 0, 0);
+                newPhotoData = canvas.toDataURL("image/jpeg");
+                
+                document.getElementById("newPhotoPreview").src = newPhotoData;
+                document.getElementById("newPhotoPreview").style.display = "block";
+                video.style.display = "none";
+                
+                stopNewCamera();
+                
+                document.getElementById("manageMessage").innerHTML = '<div class="alert alert-success">✅ Photo captured successfully!</div>';
+            } catch (err) {
+                document.getElementById("manageMessage").innerHTML = '<div class="alert alert-error">❌ Error capturing photo: ' + err.message + '</div>';
+            }
+        }
+
+        function addStudent() {
+            const studentId = document.getElementById("newStudentId").value;
+            const studentName = document.getElementById("newStudentName").value;
+            const studentRoll = document.getElementById("newStudentRoll").value;
+            const studentBranch = document.getElementById("newStudentBranch").value;
+            const parentPhone = document.getElementById("newParentPhone").value;
+            const messageDiv = document.getElementById("manageMessage");
+
+            if (!studentId || !studentName || !studentRoll || !studentBranch || !parentPhone || !newPhotoData) {
+                messageDiv.innerHTML = '<div class="alert alert-error">Please fill all fields and capture a photo</div>';
+                return;
+            }
+
+            if (parentPhone.length !== 10 || !/^\d+$/.test(parentPhone)) {
+                messageDiv.innerHTML = '<div class="alert alert-error">Please enter a valid 10-digit phone number</div>';
+                return;
+            }
+
+            messageDiv.innerHTML = '<div class="alert alert-info">Processing... capturing face embedding</div>';
+
+            // First, capture face embedding
+            fetch(`${API_BASE}/api/capture-face-frame`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({ image: newPhotoData })
+            })
+            .then(r => r.json())
+            .then(embedData => {
+                if (embedData.success) {
+                    messageDiv.innerHTML = '<div class="alert alert-info">Face embedding generated... registering student</div>';
+                    // Register student with all details
+                    return fetch(`${API_BASE}/api/students/register`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": `Bearer ${token}`
+                        },
+                        body: JSON.stringify({
+                            student_id: studentId,
+                            name: studentName,
+                            roll_number: studentRoll,
+                            branch: studentBranch,
+                            parent_phone: parentPhone,
+                            embedding: embedData.embedding,
+                            photo_data: newPhotoData
+                        })
+                    });
+                } else {
+                    throw new Error(embedData.error || "Face capture failed");
+                }
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success || data.message) {
+                    messageDiv.innerHTML = '<div class="alert alert-success">✅ Student added successfully!</div>';
+                    hideAddStudentForm();
+                    loadStudents();
+                    loadDashboard();
+                    // Refresh Records and Alerts pages if they're viewing today's data
+                    const recordDate = document.getElementById("recordDate");
+                    const alertDate = document.getElementById("alertDate");
+                    const today = new Date().toISOString().split('T')[0];
+                    if (recordDate && recordDate.value === today) {
+                        loadRecords();
+                    }
+                    if (alertDate && alertDate.value === today) {
+                        loadAbsentees();
+                    }
+                } else {
+                    messageDiv.innerHTML = '<div class="alert alert-error">' + (data.error || "Registration failed") + '</div>';
+                }
+            })
+            .catch(e => {
+                messageDiv.innerHTML = '<div class="alert alert-error">Error: ' + e.message + '</div>';
+            });
+        }
+
+        function editStudent(studentId) {
+            // Get current student data
+            fetch(`${API_BASE}/api/students/${studentId}`, { headers: { "Authorization": `Bearer ${token}` } })
+            .then(r => r.json())
+            .then(data => {
+                if (data.student) {
+                    document.getElementById("editStudentId").value = data.student.student_id;
+                    document.getElementById("editStudentName").value = data.student.name;
+                    document.getElementById("editStudentRoll").value = data.student.roll_number;
+                    document.getElementById("editStudentBranch").value = data.student.branch;
+                    document.getElementById("editParentPhone").value = data.student.parent_phone;
+                    document.getElementById("editStudentForm").style.display = "block";
+                    document.getElementById("addStudentForm").style.display = "none";
+                }
+            })
+            .catch(e => alert("Error loading student data: " + e.message));
+        }
+
+        function updateStudent() {
+            const studentId = document.getElementById("editStudentId").value;
+            const name = document.getElementById("editStudentName").value;
+            const roll = document.getElementById("editStudentRoll").value;
+            const branch = document.getElementById("editStudentBranch").value;
+            const phone = document.getElementById("editParentPhone").value;
+
+            if (!name || !roll || !branch || !phone) {
+                alert("Please fill all fields");
+                return;
+            }
+
+            if (phone.length !== 10 || !/^\d+$/.test(phone)) {
+                alert("Please enter a valid 10-digit phone number");
+                return;
+            }
+
+            fetch(`${API_BASE}/api/students/${studentId}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    name: name,
+                    roll_number: roll,
+                    branch: branch,
+                    parent_phone: phone
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    alert("Student updated successfully!");
+                    hideEditStudentForm();
+                    loadStudents();
+                    loadDashboard();
+                    // Refresh Records and Alerts pages if they're viewing today's data
+                    const recordDate = document.getElementById("recordDate");
+                    const alertDate = document.getElementById("alertDate");
+                    const today = new Date().toISOString().split('T')[0];
+                    if (recordDate && recordDate.value === today) {
+                        loadRecords();
+                    }
+                    if (alertDate && alertDate.value === today) {
+                        loadAbsentees();
+                    }
+                } else {
+                    alert("Error updating student: " + (data.error || "Unknown error"));
+                }
+            })
+            .catch(e => alert("Error: " + e.message));
+        }
+
+        function hideEditStudentForm() {
+            document.getElementById("editStudentForm").style.display = "none";
+            // Clear form
+            document.getElementById("editStudentId").value = "";
+            document.getElementById("editStudentName").value = "";
+            document.getElementById("editStudentRoll").value = "";
+            document.getElementById("editStudentBranch").value = "";
+            document.getElementById("editParentPhone").value = "";
+        }
+
+        // OLD editStudent function - keeping for backward compatibility if needed
+        // Replaced with proper form-based editing above
+        /*
+        function editStudent(studentId) {
+            // For simplicity, we'll use prompt for editing. In a real app, you'd have a modal.
+            const newName = prompt("Enter new name:");
+            if (!newName) return;
+
+            const newRoll = prompt("Enter new roll number:");
+            if (!newRoll) return;
+
+            const newBranch = prompt("Enter new branch:");
+            if (!newBranch) return;
+
+            const newPhone = prompt("Enter new parent phone:");
+            if (!newPhone) return;
+
+            fetch(`${API_BASE}/api/students/${studentId}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    name: newName,
+                    roll_number: newRoll,
+                    branch: newBranch,
+                    parent_phone: newPhone
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    alert("Student updated successfully!");
+                    loadStudents();
+                    loadDashboard();
+                    // Refresh Records and Alerts pages if they're viewing today's data
+                    const recordDate = document.getElementById("recordDate");
+                    const alertDate = document.getElementById("alertDate");
+                    const today = new Date().toISOString().split('T')[0];
+                    if (recordDate && recordDate.value === today) {
+                        loadRecords();
+                    }
+                    if (alertDate && alertDate.value === today) {
+                        loadAbsentees();
+                    }
+                } else {
+                    alert("Error updating student: " + (data.error || "Unknown error"));
+                }
+            })
+            .catch(e => alert("Error: " + e.message));
+        }
+        */
+
+        function deleteStudent(studentId) {
+            if (!confirm("Are you sure you want to delete this student?")) return;
+
+            fetch(`${API_BASE}/api/students/${studentId}`, {
+                method: "DELETE",
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    alert("Student deleted successfully!");
+                    loadStudents();
+                    loadDashboard();
+                    // Refresh Records and Alerts pages if they're viewing today's data
+                    const recordDate = document.getElementById("recordDate");
+                    const alertDate = document.getElementById("alertDate");
+                    const today = new Date().toISOString().split('T')[0];
+                    if (recordDate && recordDate.value === today) {
+                        loadRecords();
+                    }
+                    if (alertDate && alertDate.value === today) {
+                        loadAbsentees();
+                    }
+                } else {
+                    alert("Error deleting student: " + (data.error || "Unknown error"));
+                }
+            })
+            .catch(e => alert("Error: " + e.message));
+        }
+
+        // Load students when manage page is shown
+        function showPage(pageName) {
+            document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+            document.querySelectorAll(".sidebar-item").forEach(i => i.classList.remove("active"));
+            
+            const page = document.getElementById(pageName);
+            if (page) page.classList.add("active");
+            
+            const sidebarItem = document.querySelector(`[onclick="showPage('${pageName}')"]`);
+            if (sidebarItem) sidebarItem.classList.add("active");
+
+            if (pageName === 'manage') {
+                loadStudents();
+            }
+        }
+
+        // Allow login with Enter key
+        document.addEventListener("DOMContentLoaded", () => {
+            const loginPassword = document.getElementById("loginPassword");
+            if (loginPassword) {
+                loginPassword.addEventListener("keypress", (e) => {
+                    if (e.key === "Enter") handleLogin();
+                });
+            }
+        });
+    </script>
+</body>
+</html>

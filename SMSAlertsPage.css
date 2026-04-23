@@ -1,0 +1,50 @@
+.sms-alerts-page {
+  background-color: #f8f9fa;
+  min-height: 100vh;
+}
+
+.filter-card,
+.message-card,
+.absentees-card {
+  border: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+}
+
+.message-card {
+  margin-bottom: 2rem;
+}
+
+.absentees-card {
+  overflow: hidden;
+}
+
+.table {
+  margin-bottom: 0;
+}
+
+.table thead {
+  background-color: #f8f9fa;
+}
+
+.table tbody tr {
+  border-bottom: 1px solid #dee2e6;
+}
+
+.table tbody tr:hover {
+  background-color: #f8f9fa;
+}
+
+.table tbody tr.table-active {
+  background-color: #e7f3ff;
+}
+
+.table td {
+  padding: 1rem;
+  vertical-align: middle;
+}
+
+.table-responsive {
+  max-height: 500px;
+  overflow-y: auto;
+}

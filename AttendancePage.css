@@ -1,0 +1,44 @@
+.attendance-page {
+  background-color: #f8f9fa;
+  min-height: 100vh;
+}
+
+.camera-card,
+.recognition-card {
+  border: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.camera-card video,
+.camera-card img {
+  width: 100%;
+  height: 480px;
+  object-fit: cover;
+  background-color: #000;
+}
+
+.no-video {
+  width: 100%;
+  height: 480px;
+  background-color: #000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+  font-size: 1.5rem;
+}
+
+.recognition-card {
+  background-color: white;
+}
+
+.recognition-card .list-group-item {
+  border-left: 4px solid #28a745;
+  background-color: #f8f9fa;
+}
+
+.recognition-card .list-group-item:hover {
+  background-color: #e9ecef;
+}

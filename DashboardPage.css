@@ -1,0 +1,92 @@
+.dashboard-page {
+  background-color: #f8f9fa;
+  min-height: 100vh;
+}
+
+.stat-card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  height: 100%;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+}
+
+.stat-label {
+  font-size: 0.9rem;
+  color: #666;
+  margin-bottom: 0.5rem;
+}
+
+.stat-value {
+  color: #333;
+  font-weight: bold;
+  margin: 0;
+}
+
+.stat-icon {
+  font-size: 2rem;
+  opacity: 0.8;
+}
+
+.total-card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.total-card .stat-label,
+.total-card .stat-value {
+  color: white;
+}
+
+.present-card {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  color: white;
+}
+
+.present-card .stat-label,
+.present-card .stat-value {
+  color: white;
+}
+
+.absent-card {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  color: white;
+}
+
+.absent-card .stat-label,
+.absent-card .stat-value {
+  color: white;
+}
+
+.percentage-card {
+  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+  color: white;
+}
+
+.percentage-card .stat-label,
+.percentage-card .stat-value {
+  color: white;
+}
+
+.info-card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background-color: white;
+  margin-bottom: 1rem;
+}
+
+.info-card h5 {
+  color: #333;
+  font-weight: bold;
+}
+
+.info-card ul li {
+  color: #666;
+  line-height: 1.8;
+}
